@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DEMO_AUTH: "1" # demo users only, see README
+    volumes: ["data:/app/data"]
+    depends_on: [qdrant]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/docs')"]
+      interval: 5s
+      retries: 40
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    volumes: ["qdrant:/qdrant/storage"]
+
+volumes:
+  data:
+  qdrant:
